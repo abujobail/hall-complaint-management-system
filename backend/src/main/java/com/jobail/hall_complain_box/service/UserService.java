@@ -6,6 +6,8 @@ import com.jobail.hall_complain_box.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor//constructor injection
 public class UserService {
@@ -18,5 +20,16 @@ public class UserService {
 
         user.setRole(Role.STUDENT);
         return userRepository.save(user);
+    }
+
+    public User loginUser(String password, String email) {
+        User user = userRepository
+                .findByEmail(email).orElseThrow(() -> new RuntimeException("User with email " + email + " not found"));//it wrap optional box and give just user object
+
+        if (user.getPassword().equals(password)) {
+            return user;
+        } else {
+            throw new RuntimeException("Incorrect password");
+        }
     }
 }
