@@ -11,12 +11,13 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
-@RequiredArgsConstructor
+@RequiredArgsConstructor//constructor injection
 public class UserController {
     private final UserService userService;
 
     @PostMapping("register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody User user) {
+    //valid use because of email format ,wrong email format does not work
+    public ResponseEntity<?> registerUser(@Valid @RequestBody User user) {//this body covert json to User object form
         try {
             User savedUser = userService.registerUser(user);
             return ResponseEntity.ok().body(savedUser);
