@@ -5,13 +5,11 @@ import com.jobail.hall_complain_box.model.Complain;
 import com.jobail.hall_complain_box.service.ComplainService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("api/complains")
@@ -29,7 +27,8 @@ public class ComplainController {
         try {
 
             Complain complain = complainService.
-                    createComplain(userId, title, description, image);
+                    createComplain(userId, title, description, image);//requestparam not create object from json ,
+            // then we can not pass object thats why we pass all parameter so that it can create object in service class
             return ResponseEntity.ok().body(complain);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -38,4 +37,21 @@ public class ComplainController {
 
     }
 
+    @GetMapping
+    public ResponseEntity<?> allComplains() {
+        try {
+
+            List<Complain> complains = complainService.allComplains();
+            return ResponseEntity.ok().body(complains);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+
+    }
+
+    @GetMapping("user/{userId}")
+    public ResponseEntity<?> getAllComplainsByUserId(@PathVariable Long userId) {//<?> this is widcard ,it means anything return that can be string ,list ,Integer etc
+        List<Complain> complains = complainService.getAllComplainsByUserId(userId);
+        return ResponseEntity.ok().body(complains);
+    }
 }

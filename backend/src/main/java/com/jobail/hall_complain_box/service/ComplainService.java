@@ -6,10 +6,12 @@ import com.jobail.hall_complain_box.model.User;
 import com.jobail.hall_complain_box.repo.ComplainRepository;
 import com.jobail.hall_complain_box.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 @Service
 
@@ -38,5 +40,18 @@ public class ComplainService {
         }
         return complainRepository.save(complain);
 
+    }
+
+
+    public List<Complain> allComplains() {
+
+        return complainRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+
+    }
+
+    public List<Complain> getAllComplainsByUserId(Long userId) {
+        return complainRepository.findByUser_UserIdOrderByCreatedAtDesc(userId);//here after underscore that is field and before underscore that is object type ,
+        // ,why it is ,because in complain entity there is no direct field ,
+        // there is a private User user ,,that is object so then in user variable we can get userId thats why underscore,,
     }
 }
