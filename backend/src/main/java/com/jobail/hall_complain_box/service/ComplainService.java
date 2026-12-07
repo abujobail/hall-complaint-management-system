@@ -54,4 +54,16 @@ public class ComplainService {
         // ,why it is ,because in complain entity there is no direct field ,
         // there is a private User user ,,that is object so then in user variable we can get userId thats why underscore,,
     }
+
+    public Complain toggleStatus(Long complainId) {
+       Complain complain= complainRepository.findById(complainId).orElseThrow(()
+               -> new RuntimeException("Complain with id " + complainId + " not found"));
+       if(complain.getStatus().equals(ComplainStatus.PENDING)) {//here complainStatus is a enum class
+           complain.setStatus(ComplainStatus.RESOLVED);
+       }
+       else {
+           complain.setStatus(ComplainStatus.PENDING);
+       }
+       return  complainRepository.save(complain);// it return object from save method in repository class
+    }
 }

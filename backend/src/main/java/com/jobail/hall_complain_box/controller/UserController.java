@@ -28,9 +28,9 @@ public class UserController {
     }
 
     @PostMapping("login")
-    public ResponseEntity<?> loginUser(@RequestBody Map<String, String> loginData) {
+    public ResponseEntity<?> loginUser(@RequestBody Map<String, String> loginData) {//just few  things need from object thats why we created map
         try {
-            String password = loginData.get("password");
+            String password = loginData.get("password");// we get value using key insert ,,here key is "password"
             String email = loginData.get("email");
             User login = userService.loginUser(password, email);
             return ResponseEntity.ok().body(login);

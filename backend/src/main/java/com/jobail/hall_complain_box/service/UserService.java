@@ -24,7 +24,7 @@ public class UserService {
 
     public User loginUser(String password, String email) {
         User user = userRepository
-                .findByEmail(email).orElseThrow(() -> new RuntimeException("User with email " + email + " not found"));//it wraps optional box and give just user object
+                .findByEmail(email).orElseThrow(() -> new RuntimeException("User with email " + email + " not found"));//thid throe  wraps <optional> box,there inside user object  and give just user object
 
         if (user.getPassword().equals(password)) {
             return user;

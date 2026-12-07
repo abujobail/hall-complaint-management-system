@@ -54,4 +54,16 @@ public class ComplainController {
         List<Complain> complains = complainService.getAllComplainsByUserId(userId);
         return ResponseEntity.ok().body(complains);
     }
+
+    @PutMapping("/{complainId}/status")
+    public ResponseEntity<?> toggleStatus(@PathVariable Long complainId) {
+        try {
+            Complain complain =complainService.toggleStatus(complainId);
+            return  ResponseEntity.ok().body(complain);
+        } catch (Exception e) {
+            return  ResponseEntity.badRequest().body(e.getMessage());
+        }
+
+
+    }
 }
