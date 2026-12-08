@@ -79,6 +79,7 @@ padding: EdgeInsets.symmetric(horizontal: size.width * 0.075),//3.  কার্
         decoration: BoxDecoration(
           color: Color(0xFFBEB8B8),
           borderRadius: BorderRadius.circular(40),
+         // border: Border.all(width: 1.5,color: Colors.deepOrange)
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
