@@ -19,7 +19,7 @@ public class ComplainController {
     private final ComplainService complainService;
 
     @PostMapping("complain")
-    //hence we are take request parm so it does not json to object automatically ,we have to create object in service class to store data in complain class
+    //hence we are take request parm so it does not json to object automatically ,we have to create object in service class to store data in complain class,,here it is a map
     public ResponseEntity<?> createComplain(@RequestParam("userId") Long userId,//inter bracket this become same to url name
                                             @RequestParam("title") String title,
                                             @RequestParam(value = "description", required = false) String description,
@@ -49,7 +49,7 @@ public class ComplainController {
 
     }
 
-    @GetMapping("user/{userId}")
+    @GetMapping("user/{userId}")//it returns user all complains by id  
     public ResponseEntity<?> getAllComplainsByUserId(@PathVariable Long userId) {//<?> this is widcard ,it means anything return that can be string ,list ,Integer etc
         List<Complain> complains = complainService.getAllComplainsByUserId(userId);
         return ResponseEntity.ok().body(complains);
