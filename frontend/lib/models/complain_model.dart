@@ -19,7 +19,7 @@ class ComplainModel {
      this.imageData,//এর আগে required দেওয়া হয়নি, কারণ ছবি অপশনাল—না থাকলে এটি অটোমেটিক null হয়ে থাকবে।
      required this.status,
    required this.createdAt,
-   required this.userName,
+   required this.userName,//this name use complain model and in complains_details file ,this name use
    required this.roomNo,
   });
   
@@ -28,13 +28,13 @@ final userMap=data["user"] as Map<String,dynamic>?;//• data['user']: পুর
   //• as Map<String, dynamic>? (Type Casting): json['user'] যেহেতু শুরুতে dynamic টাইপের, তাই Dart জানে না যে এটি আসলে একটি ম্যাপ (Map)। এই অংশটুকু দিয়ে Dart-কে স্পষ্ট করে বলা হয়: "এটিকে একটি Map<String, dynamic> হিসেবে ধরে নাও (আর যদি কোনো কারণে null আসে, তবে ? চিহ্নের কারণে এরর দিও না)"।
 return ComplainModel(//this is pass to constructor above
   complainId: data["complainId"],
-  title: data["title"] ?? " ",
-  description: data["description"] ?? " ",
+  title: data["title"] ?? "",
+  description: data["description"] ?? "",
 
 //যেহেতু imageData Nullable (String?), তাই এখানে ?? '' দেওয়ার দরকার নেই—ছবি না থাকলে সরাসরি null সেট হবে।
   imageData: data["imageData"],//here no option because if no image then auto set null,that is i want
-  status: data["status"] ?? " ",
-  createdAt: data["createdAt"] ?? " ",
+  status: data["status"] ?? "",
+  createdAt: data["createdAt"] ?? "",
   userName: userMap?["name"]?? "unknown",//•  userMap?['name'] লেখার অর্থ: "যদি userMap খালি না হয় (!= null), তবে তার ভেতর থেকে 'name' বের করো"।
 
   roomNo: userMap?["roomNo"]??'N/A',
