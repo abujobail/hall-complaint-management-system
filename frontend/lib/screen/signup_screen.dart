@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hall_complain_box/screen/sign_in_screen.dart';
 
 import '../services/auth_service.dart';
 
@@ -18,6 +19,11 @@ class _SignupScreenState extends State<SignupScreen> {
   final _roomNoController = TextEditingController();
   final _authService = AuthService();
   bool _isLoading = false;
+  void _showError(String message){
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message))
+    );
+  }
 
   @override
   void dispose() {
@@ -31,6 +37,23 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _handleSignup() async {
+    if(_passwordController.text.length<6){
+_showError("password must be at least 6 characters");
+return;
+    }
+    if(!_emailController.text.trim().contains('@')){
+      _showError("Please enter a valid email address");
+      return;
+
+    }
+    if(_roomNoController.text.trim().isEmpty){
+      _showError("Enter your room no ");
+      return;
+    }
+    if(_nameController.text.trim().isEmpty){
+      _showError("Please Enter your name ");
+      return;
+    }
     setState(
       () => _isLoading = true,
     ); // স্ক্রিন রিফ্রেশ হয়ে বাটনের "sign up" লেখা বদলে ঘুরন্ত চাকা (Spinner) দেখাবে!
@@ -42,26 +65,37 @@ class _SignupScreenState extends State<SignupScreen> {
         _passwordController.text,
         _roomNoController.text.trim(),
       );
-      if (!mounted) return;//: ইন্টারনেট থেকে উত্তর আসতে ১-২ সেকেন্ড সময় লাগে। এরই মধ্যে ইউজার যদি ব্যাক বাটন চেপে স্ক্রিন ছেড়ে চলে যায়,
+      if (!mounted)
+        return; //: ইন্টারনেট থেকে উত্তর আসতে ১-২ সেকেন্ড সময় লাগে। এরই মধ্যে ইউজার যদি ব্যাক বাটন চেপে স্ক্রিন ছেড়ে চলে যায়,
       // তবে এই পেজটি আর স্ক্রিনে নেই (mounted == false)—তখন return দিয়ে ফাংশনটি ওখানেই থামিয়ে দেওয়া হয় যাতে context খুঁজে না পেয়ে অ্যাপ ক্র্যাশ না করে।
-      ScaffoldMessenger.of(context).showSnackBar(//টি Flutter-এর বিল্ট-ইন পপ-আপ বার দেখানোর কমান্ড। of(context) দিয়ে বর্তমান স্ক্রিনের Scaffold খুঁজে বের করে তার নিচে একটি কালো পপ-আপ বার (SnackBar) ভাসিয়ে তোলে।
+      ScaffoldMessenger.of(context).showSnackBar(
+        //টি Flutter-এর বিল্ট-ইন পপ-আপ বার দেখানোর কমান্ড। of(context) দিয়ে বর্তমান স্ক্রিনের Scaffold খুঁজে বের করে তার নিচে একটি কালো পপ-আপ বার (SnackBar) ভাসিয়ে তোলে।
         SnackBar(
           content: Text('welcome ${user.name}! Registration successful'),
-            //• ফোনের স্ক্রিনের একদম নিচের অংশে একটি কালো রঙের ভাসমান বার (SnackBar) উঠে ২-৩ সেকেন্ডের জন্য এই লেখাটি দেখাবে!
 
-      ),
+          //• ফোনের স্ক্রিনের একদম নিচের অংশে একটি কালো রঙের ভাসমান বার (SnackBar) উঠে ২-৩ সেকেন্ডের জন্য এই লেখাটি দেখাবে!
+        ),
       );
+      Navigator.pop(
+        context,
+      ); //pushReplacement দিলে মেমোরিতে একটি নতুন SignInScreen তৈরি হয়।•
+      // কিন্তু Navigator.pop(context); দিলে বর্তমান SignupScreen-টি বন্ধ হয়ে যাবে এবং পেছনে আগে থেকেই খোলা থাকা আসল SignInScreen-এ একদম স্মুথলি ফিরে যাবে!
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(//• মনে আছে আপনি AuthService-এ লিখেছিলেন: throw Exception(response.body);?Dart যখন Exception(...) অবজেক্টকে e.toString() করে লেখায় রূপান্তর করে,
+      ScaffoldMessenger.of(context).showSnackBar(
+        //• মনে আছে আপনি AuthService-এ লিখেছিলেন: throw Exception(response.body);?Dart যখন Exception(...) অবজেক্টকে e.toString() করে লেখায় রূপান্তর করে,
         // তখন সে নিজে থেকেই লেখার শুরুতে "Exception: " শব্দটি জুড়ে দেয় (যেমন: "Exception: User with email already exists")।3.
         // 	• .replaceAll('Exception: ', '') মেথডটি ওই অপ্রয়োজনীয় "Exception: " শব্দটিকে খুঁজে বের করে ফাঁকা ('') করে দেয়, যাতে ইউজার পরিষ্কারভাবে শুধু আসল মেসেজটি দেখতে পায়!
-
-        SnackBar(content: Text(e.toString().replaceAll("exception", ''))),//: e.toString() এররটিকে লেখায় রূপান্তর করে, আর .replaceAll('পুরনো লেখা', 'নতুন লেখা') মেথডটি
+        SnackBar(
+          content: Text(e.toString().replaceAll("Exception:", '')),
+        ), //: e.toString() এররটিকে লেখায় রূপান্তর করে, আর .replaceAll('পুরনো লেখা', 'নতুন লেখা') মেথডটি
         // ওই লেখার ভেতর থেকে বাড়তি "Exception: " শব্দটি মুছে ফাঁকা ('') করে দেয়। "Exception: Incorrect password" না দেখে পরিষ্কারভাবে "Incorrect password" দেখতে পায়।
       );
     } finally {
-      if (mounted) setState(() => _isLoading = false);// ইউজার ভুল ইমেইল দিয়েছে (catch ব্লকে গেছে)—তখন তো সে অন্য পেজে যাবে না, এই পেজেই থাকবে! তখন _isLoading = false না করলে বাটনের চাকা সারাজীবন ঘুরতেই থাকবে এবং ইউজার আর দ্বিতীয়বার বাটনে চাপ দিতে পারবে না!
+      if (mounted)
+        setState(
+          () => _isLoading = false,
+        ); // ইউজার ভুল ইমেইল দিয়েছে (catch ব্লকে গেছে)—তখন তো সে অন্য পেজে যাবে না, এই পেজেই থাকবে! তখন _isLoading = false না করলে বাটনের চাকা সারাজীবন ঘুরতেই থাকবে এবং ইউজার আর দ্বিতীয়বার বাটনে চাপ দিতে পারবে না!
     }
   }
 
@@ -151,17 +185,16 @@ class _SignupScreenState extends State<SignupScreen> {
                         backgroundColor: Color(0xFF000000),
                         shape: StadiumBorder(),
                       ),
-                      onPressed:_isLoading?null:_handleSignup,
-                      child: _isLoading?const CircularProgressIndicator(color: Colors.white)
-                          :Text(
-                        "sign up",
-                        style: GoogleFonts.jainiPurva(
-                          fontSize: 20,
-                          color: Color(0xFFFFFFFF),
-                        ),
-
-                      )
-
+                      onPressed: _isLoading ? null : _handleSignup,
+                      child: _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              "sign up",
+                              style: GoogleFonts.jainiPurva(
+                                fontSize: 20,
+                                color: Color(0xFFFFFFFF),
+                              ),
+                            ),
 
                       // child: Text(
                       //   "sign up",

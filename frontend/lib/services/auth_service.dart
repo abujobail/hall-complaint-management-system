@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:hall_complain_box/models/complain_model.dart';
 import 'package:http/http.dart' as http;
 import '../models/user_model.dart';
 import '../utils/api_constants.dart';
@@ -54,11 +55,11 @@ class AuthService {
     );
     if (response.statusCode == 200) {
       //: ব্যাকএন্ডের ResponseEntity.ok() মানেই HTTP স্ট্যাটাস কোড 200।
-      final data = jsonDecode(
+      final json = jsonDecode(
         response.body,
       ); // সার্ভারের পাঠানো কাঁচা JSON টেক্সটটি ভেঙে Dart-এর Map<String, dynamic> বানানো হলো।
       return UserModel.fromJson(
-        data,
+        json,
       ); //ওই ম্যাপটি আমাদের তৈরি UserModel-এ পাস করে
     } else {
       throw Exception(

@@ -1,5 +1,12 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hall_complain_box/screen/admin_dashboard.dart';
+import 'package:hall_complain_box/screen/signup_screen.dart';
+import 'package:hall_complain_box/screen/user_complaints.dart';
+
+import '../services/auth_service.dart';
+import 'package:hall_complain_box/models/user_model.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -9,9 +16,71 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _authService = AuthService();
+  bool _isLoading = false;
+  void _showError(String message){
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message))
+    );
+  }
   @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+  Future<void>_handleLogin()async{
+    if(!_emailController.text.trim().contains("@")){
+      _showError("enter a valid email format");
+      return;
+    }if(_passwordController.text.length<6){
+      _showError("Password must be at least 6 characters ");
+    }
+
+    setState(() =>_isLoading=true);
+    try{
+      final user= await _authService.login(
+      _emailController.text.trim(),
+        _passwordController.text,
+      );
+      //যাতে উত্তর আসার আগে ইউজার চলে গেলে Navigator না চলে।
+      if(!mounted) return;//এই স্ক্রিনটি কি এখন ইউজারের চোখের সামনে জীবিত (খোলা) আছে?" (true মানে খোলা আছে,
+      // false মানে বন্ধ হয়ে গেছে)।by default true,আপনি বিরক্ত হয়ে ২ সেকেন্ডের মাথায় ফোনের Back বাটন চেপে অ্যাপ থেকে বের হয়ে গেলেন—ফলে SignInScreen মেমোরি থেকে ধ্বংস (mounted = false) হয়ে গেল!
+if(user.role=='ADMIN'){
+  Navigator.pushReplacement(context,
+    MaterialPageRoute(builder: (context)=>const AdminDashboard()
+    ),
+  );
+}else{
+  Navigator.pushReplacement(context,
+  MaterialPageRoute(builder: (context)=> UserComplaints(user: user),
+  ),
+  );
+}
+    }catch(e){
+
+      if(!mounted) return;//যাতে এরর আসার আগে ইউজার চলে গেলে SnackBar না দেখায়।
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceAll("Exception:", '')))
+      );
+    }
+    finally{
+      if(mounted) setState(()=>//finally-তে (if (mounted) setState(...))—যাতে লগইন সফল হয়ে ইউজার ইতিমধ্যেই AdminDashboard-এ চলে যাওয়ার পর পেছনের বন্ধ হয়ে যাওয়া SignInScreen-এ setState চালিয়ে এরর না দেয়!
+
+    _isLoading=false);//if login successful mounted =false and this setstate not executed and not build
+      // when catch block enter that means not complete logint then mounted=true (কারণ ইউজার এখনো লগইন স্ক্রিনেই দাঁড়িয়ে আছে),
+   // 	বাটনের ঘুরন্ত চাকাটি বন্ধ (_isLoading = false) করে আবার "login" লেখাটি ফিরিয়ে আনে, যাতে ইউজার ঠিক পাসওয়ার্ড দিয়ে আবার চেষ্টা করতে পারে।
+
+  }
+
+
+
+  }
   Widget build(BuildContext context) {
     return Scaffold(
+
       // backgroundColor: Colors.purpleAccent,
       body: Stack(
         children: [
@@ -67,6 +136,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10),
                     child:   TextField(
+                      controller: _emailController,
                       decoration: InputDecoration(
                           hintText: "email",
                           hintStyle: GoogleFonts.poppins(
@@ -90,6 +160,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 10),
                     child:   TextField(
+                      controller:_passwordController,
                       obscureText: true,
                       decoration: InputDecoration(
                           hintText: "password",
@@ -128,7 +199,7 @@ class _SignInScreenState extends State<SignInScreen> {
                    width: double.infinity,
                    height: 35,
                    child:  ElevatedButton(
-                       onPressed: (){},
+                       onPressed: _isLoading?null:_handleLogin,//here null means বাটন লক হয়ে যায় when isloading true that means first tap login button then it true
                        style: ElevatedButton.styleFrom(
                          backgroundColor:Color(0xFFC84C13),
                          shape: RoundedRectangleBorder(
@@ -136,14 +207,24 @@ class _SignInScreenState extends State<SignInScreen> {
                          ),
 
                        ),
-                     child: Text(
-                       "login",
-                       style: GoogleFonts.inter(
-                         fontWeight: FontWeight.w500,
-                         fontSize: 20,
-                         color: Color(0xFFFFFFFF),
+
+                     child: _isLoading?const SizedBox(//আপনার বাটনের উচ্চতা যেহেতু 35, তাই ঘুরন্ত চাকাটি যেন বাটনের বাইরে না যায় সেজন্য SizedBox(height: 20, width: 20) দিয়ে ছোট করে দেওয়া হয়েছে।)
+                       height: 20,
+                       width: 20,
+                       child: CircularProgressIndicator(
+                         color: Colors.yellowAccent,
+                         strokeWidth: 1.5,
                        ),
-                     ),
+                     ):
+                         Text(//when is loading false then it executed
+                           "login",
+                           style: GoogleFonts.inter(
+                             fontWeight: FontWeight.w500,
+                             fontSize: 20,
+                             color: Color(0xFFFFFFFF),
+                           ),
+                         )
+
                         ),
                  ),
                   SizedBox(height: 16),
@@ -158,8 +239,16 @@ class _SignInScreenState extends State<SignInScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
-                            )
-                          )
+                            ),
+                            //এখানে ডাবল ডট (..) হলো Dart-এর Cascade Operator, যা অবজেক্ট তৈরি করার সাথে সাথেই তার onTap ফাংশনটি সেট করে দেয়।
+                            recognizer: TapGestureRecognizer()..onTap=(){//সাধারণ TextSpan কোনো ক্লিক বা ট্যাপ বুঝতে পারে না—তাই এই ক্লাসটি দিয়ে টেক্সটের ওপর ট্যাপ শনাক্ত করা হয়
+                              Navigator.push(context,
+                              MaterialPageRoute(builder: (context)=>const SignupScreen(),// SignInScreen-এর ওপর নতুন করে SignupScreen খুলে দেয়, যাতে রেজিস্ট্রেশন শেষ হলে Navigator.pop(context) দিয়ে আবার এই পেজে ফিরে আসা যায়।
+
+                              ),
+                              );
+                            }
+                          ),
                         ]
                       )
                     ),
