@@ -172,9 +172,10 @@ class _UserComplaintsState extends State<UserComplaints> {
                         padding: EdgeInsets.only(bottom: size.height * 0.02),
                         child: InkWell(
                           //// // ভবিষ্যতে এখানে ক্লিক করলে ডিটেইলস পেজে যাবে
-                          onTap: () {
-                            Navigator.push(context, 
+                          onTap: ()async {
+                           await Navigator.push(context,
                             MaterialPageRoute(builder: (context)=> ComplaintDetails(complain: complain)));//complain object pass to complainDetails page
+                            _fetchComplains();//when
                           },
                           borderRadius: BorderRadius.circular(40),
                           //borderRadius: BorderRadius.circular(18),: InkWell-এ ট্যাপ করলে যে পানির ঢেউয়ের মতো ইফেক্ট (Ripple) তৈরি হয়, সেটি যেন কার্ডের চারকোণা কোণ দিয়ে বাইরে বেরিয়ে না যায়—সেজন্য কার্ডের সমান গোল কোণা (18) দেওয়া হয়েছে।
