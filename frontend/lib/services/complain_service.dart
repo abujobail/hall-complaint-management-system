@@ -111,4 +111,16 @@ class ComplainService {
       throw Exception(response.body);
     }
   }
+
+  Future<String>deleteComplainById(int complainId)async{//it returns just msg
+    final url=Uri.parse("${ApiConstants.baseUrl}/complains/$complainId");
+    final response=await http.delete(url);
+
+    if (response.statusCode == 200) {
+      return response.body;
+    } else {
+      throw Exception(response.body);
+    }
+  }
+
 }
