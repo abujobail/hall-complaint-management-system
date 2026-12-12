@@ -52,7 +52,7 @@ public class ComplainService {
     public List<Complain> getAllComplainsByUserId(Long userId) {
         return complainRepository.findByUser_UserIdOrderByCreatedAtDesc(userId);//here after underscore that is field and before underscore that is object type ,
         // ,why it is ,because in complain entity there is no direct field ,
-        // there is a private User user ,,that is object so then in user variable we can get userId thats why underscore,,
+        // there is a private User user ,that is object so then in user variable we can get userId that's why underscore,
     }
 
     public Complain toggleStatus(Long complainId) {
@@ -64,6 +64,15 @@ public class ComplainService {
        else {
            complain.setStatus(ComplainStatus.PENDING);
        }
-       return  complainRepository.save(complain);// it return object from save method in repository class
+       return  complainRepository.save(complain);// it returns object from save method in repository class
+    }
+
+
+    public  void deleteComplain(long complainId){//অভিযোগ মুছে ফেলার পর কোনো অবজেক্ট ফেরত পাঠানোর দরকার নেই, তাই রিটার্ন টাইপ void।
+        if(!complainRepository.existsById(complainId)){
+       throw new RuntimeException("Complain with id " + complainId + " not found");//if it is run then below code not executed
+        }
+        complainRepository.deleteById(complainId);
+
     }
 }

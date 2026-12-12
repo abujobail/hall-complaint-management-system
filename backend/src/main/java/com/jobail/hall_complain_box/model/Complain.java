@@ -41,7 +41,7 @@ public class Complain {
     @Column(name = "status", nullable = false, columnDefinition = "ENUM('PENDING','RESOLVED')")
     private ComplainStatus status;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy hh:mm a")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy hh:mm a")//' '(space)  ei  format a jabe  frontend and frontend handle this logic
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -66,4 +66,13 @@ public class ComplainController {
 
 
     }
+@DeleteMapping("/{complainId}")
+    public  ResponseEntity<?> deleteComplain(@PathVariable Long complainId) {
+        try {
+            complainService.deleteComplain(complainId);
+            return   ResponseEntity.ok().body("Complaint deleted successfully");
+        }catch (Exception e) {
+            return   ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }
