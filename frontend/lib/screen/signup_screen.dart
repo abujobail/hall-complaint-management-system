@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; //// CHANGED: নতুন import, .w .h .sp .r এর জন্য
 import 'package:hall_complain_box/screen/sign_in_screen.dart';
 
 import '../services/auth_service.dart';
@@ -19,10 +20,12 @@ class _SignupScreenState extends State<SignupScreen> {
   final _roomNoController = TextEditingController();
   final _authService = AuthService();
   bool _isLoading = false;
-  void _showError(String message){
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message))
-    );
+  bool _isObscure = true;
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -37,20 +40,19 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _handleSignup() async {
-    if(_passwordController.text.length<6){
-_showError("password must be at least 6 characters");
-return;
+    if (_passwordController.text.length < 6) {
+      _showError("password must be at least 6 characters");
+      return;
     }
-    if(!_emailController.text.trim().contains('@')){
+    if (!_emailController.text.trim().contains('@')) {
       _showError("Please enter a valid email address");
       return;
-
     }
-    if(_roomNoController.text.trim().isEmpty){
+    if (_roomNoController.text.trim().isEmpty) {
       _showError("Enter your room no ");
       return;
     }
-    if(_nameController.text.trim().isEmpty){
+    if (_nameController.text.trim().isEmpty) {
       _showError("Please Enter your name ");
       return;
     }
@@ -99,91 +101,140 @@ return;
     }
   }
 
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
-            ClipPath(
-              clipper: TopCurveClipper(),
-              child: Container(
-                height: MediaQuery.of(context).size.height * 0.42,
-                width: double.infinity,
-                color: Color(0xFF000000),
-                alignment: Alignment.centerLeft,
-                padding: EdgeInsets.only(left: 34, bottom: 55),
-                child: Transform.rotate(
-                  angle: -0.22,
-                  //এখানে মাইনাস (-0.22 রেডিয়ান) মান দেওয়ায় লেখাটি বাম দিক থেকে ডান দিকে হালকা উপরের কোণায় বাঁকা হয়ে গেছে (প্লাস মান দিলে নিচের দিকে বাঁকতো)।
-                  child: Text(
-                    "please sign up",
-                    style: GoogleFonts.jainiPurva(
-                      fontSize: 48,
-                      color: Color(0xFFFFFFFF),
+            Stack(
+              children: [
+                ClipPath(
+                  clipper: TopCurveClipper(),
+                  child: Container(
+                    height: 367.w,
+                    //MediaQuery.of(context).size.height * 0.42
+                    width: double.infinity,
+                    color: const Color(0xFF000000),
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.only(left: 34.w, bottom: 55.w),
+                    child: Transform.rotate(
+                      angle: -0.22,
+
+                      //এখানে মাইনাস (-0.22 রেডিয়ান) মান দেওয়ায় লেখাটি বাম দিক থেকে ডান দিকে হালকা উপরের কোণায় বাঁকা হয়ে গেছে (প্লাস মান দিলে নিচের দিকে বাঁকতো)।
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "please sign up",
+                          style: GoogleFonts.jainiPurva(
+                            fontSize: 48.sp,
+                            color: const Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 15.w, top: 8.w),
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_outlined,
+                        size: 24.sp,
+                        color: Colors.white,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 5),
+            SizedBox(height: 5.w),
             Container(
-              width: MediaQuery.of(context).size.width * 0.85,
+              width: 342.w,
               // height: MediaQuery.of(context).size.height * 0.50,//auto height increase acoroding to padding below
-              padding: EdgeInsets.symmetric(horizontal: 30, vertical: 50),
+              padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 50.w),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(50),
-                color: Color(0xFFD9D9D9),
+                borderRadius: BorderRadius.circular(50.r),
+                color: const Color(0xFFD9D9D9),
               ),
               child: Column(
                 children: [
                   TextFormField(
-                    controller: _nameController, //
+                    controller: _nameController,
+                    style: TextStyle(fontSize: 16.sp),
                     decoration: InputDecoration(
                       hintText: "name",
+                      hintStyle: TextStyle(fontSize: 16.sp),
+                      //nতুন লাইন, hint-এর font size
                       enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.deepOrange),
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 20.w),
                   TextFormField(
                     controller: _emailController,
+                    style: TextStyle(fontSize: 16.sp),
                     decoration: InputDecoration(
                       hintText: "email",
-                      enabledBorder: UnderlineInputBorder(
+                      hintStyle: TextStyle(fontSize: 16.sp),
+                      enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.deepOrange),
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 20.w),
                   TextFormField(
                     controller: _passwordController,
-                    obscureText: true,
+                    obscureText: _isObscure,
+                    textAlignVertical: TextAlignVertical.center,
+                    //লেখা ও আইকনকে ঠিক মাঝখানে সোজা রাখবে
+                    style: TextStyle(fontSize: 16.sp),
                     decoration: InputDecoration(
                       hintText: "password",
-                      enabledBorder: UnderlineInputBorder(
+                      hintStyle: TextStyle(fontSize: 16.sp),
+                      suffixIconConstraints: BoxConstraints(
+                        minWidth: 30.w,
+                        minHeight: 24.h,
+                      ),
+                      ////আইকনের বাড়তি জায়গা কমানো হলো
+                      suffixIcon: IconButton(
+                        //padding: EdgeInsets.zero,
+                        icon: Icon(
+                          _isObscure ? Icons.visibility_off : Icons.visibility,
+                          size: 20.sp,
+                        ),
+                        onPressed: () =>
+                            setState(() => _isObscure = !_isObscure),
+                      ),
+                      enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.deepOrange),
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 20.w),
                   TextFormField(
                     controller: _roomNoController,
+                    style: TextStyle(fontSize: 16.sp),
                     decoration: InputDecoration(
                       hintText: "room no",
+                      hintStyle: TextStyle(fontSize: 16.sp),
                       enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.deepOrange),
                       ),
                     ),
                   ),
-                  SizedBox(height: 40),
+                  SizedBox(height: 40.w),
                   SizedBox(
-                    height: 45,
+                    height: 45.w,
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF000000),
-                        shape: StadiumBorder(),
+                        backgroundColor: const Color(0xFF000000),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: _isLoading ? null : _handleSignup,
                       child: _isLoading
@@ -191,8 +242,8 @@ return;
                           : Text(
                               "sign up",
                               style: GoogleFonts.jainiPurva(
-                                fontSize: 20,
-                                color: Color(0xFFFFFFFF),
+                                fontSize: 20.sp,
+                                color: const Color(0xFFFFFFFF),
                               ),
                             ),
 
